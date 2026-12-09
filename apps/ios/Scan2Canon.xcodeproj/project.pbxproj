@@ -1,0 +1,53 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		000000000000000000000400 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/AppleModelPreview.swift"; sourceTree = "<group>"; };
+		000000000000000000000401 = { isa = PBXBuildFile; fileRef = 000000000000000000000400; };
+		000000000000000000000320 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/ScanAppearance.swift"; sourceTree = "<group>"; };
+		000000000000000000000321 = { isa = PBXBuildFile; fileRef = 000000000000000000000320; };
+		000000000000000000000258 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Registration/ScanCardView.swift"; sourceTree = "<group>"; };
+		0000000000000000000002BC = { isa = PBXBuildFile; fileRef = 000000000000000000000258; };
+		000000000000000000000259 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Registration/ScanHelpView.swift"; sourceTree = "<group>"; };
+		0000000000000000000002BD = { isa = PBXBuildFile; fileRef = 000000000000000000000259; };
+		00000000000000000000012C = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Registration/ScanCoordinator.swift"; sourceTree = "<group>"; };
+		000000000000000000000190 = { isa = PBXBuildFile; fileRef = 00000000000000000000012C; };
+		00000000000000000000012D = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Registration/ScanFlowView.swift"; sourceTree = "<group>"; };
+		000000000000000000000191 = { isa = PBXBuildFile; fileRef = 00000000000000000000012D; };
+		00000000000000000000012E = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Registration/ScanDetailView.swift"; sourceTree = "<group>"; };
+		000000000000000000000192 = { isa = PBXBuildFile; fileRef = 00000000000000000000012E; };
+		00000000000000000000012F = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/AppleCaptureController.swift"; sourceTree = "<group>"; };
+		000000000000000000000193 = { isa = PBXBuildFile; fileRef = 00000000000000000000012F; };
+		000000000000000000000130 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/AppleReconstructionService.swift"; sourceTree = "<group>"; };
+		000000000000000000000194 = { isa = PBXBuildFile; fileRef = 000000000000000000000130; };
+		0000000000000000000001F4 = { isa = XCSwiftPackageProductDependency; package = 000000000000000000000009; productName = Scan2CanonStorage; };
+		0000000000000000000001F5 = { isa = PBXBuildFile; productRef = 0000000000000000000001F4; };
+		000000000000000000000064 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/Scan2CanonApp.swift"; sourceTree = "<group>"; };
+		0000000000000000000000C8 = { isa = PBXBuildFile; fileRef = 000000000000000000000064; };
+		000000000000000000000065 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Composition/AppRuntime.swift"; sourceTree = "<group>"; };
+		0000000000000000000000C9 = { isa = PBXBuildFile; fileRef = 000000000000000000000065; };
+		000000000000000000000066 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Registration/RegistrationView.swift"; sourceTree = "<group>"; };
+		0000000000000000000000CA = { isa = PBXBuildFile; fileRef = 000000000000000000000066; };
+		000000000000000000000001 = { isa = PBXGroup; children = (000000000000000000000002, 000000000000000000000003); sourceTree = "<group>"; };
+		000000000000000000000002 = { isa = PBXGroup; children = (000000000000000000000064, 000000000000000000000065, 000000000000000000000066, 00000000000000000000012C, 00000000000000000000012D, 00000000000000000000012E, 00000000000000000000012F, 000000000000000000000130, 000000000000000000000258, 000000000000000000000259, 000000000000000000000320, 000000000000000000000400); path = Scan2Canon; sourceTree = "<group>"; };
+		000000000000000000000003 = { isa = PBXGroup; children = (000000000000000000000004); name = Products; sourceTree = "<group>"; };
+		000000000000000000000004 = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scan2Canon.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000005 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (0000000000000000000000C8, 0000000000000000000000C9, 0000000000000000000000CA, 000000000000000000000190, 000000000000000000000191, 000000000000000000000192, 000000000000000000000193, 000000000000000000000194, 0000000000000000000002BC, 0000000000000000000002BD, 000000000000000000000321, 000000000000000000000401); runOnlyForDeploymentPostprocessing = 0; };
+		000000000000000000000006 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000007, 0000000000000000000001F5); runOnlyForDeploymentPostprocessing = 0; };
+		000000000000000000000007 = { isa = PBXBuildFile; productRef = 000000000000000000000008; };
+		000000000000000000000008 = { isa = XCSwiftPackageProductDependency; package = 000000000000000000000009; productName = Scan2CanonCore; };
+		000000000000000000000009 = { isa = XCLocalSwiftPackageReference; relativePath = ../../packages/Scan2CanonCore; };
+		00000000000000000000000A = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		00000000000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = 00000000000000000000000C; buildPhases = (000000000000000000000005, 000000000000000000000006, 00000000000000000000000A); buildRules = (); dependencies = (); name = Scan2Canon; packageProductDependencies = (000000000000000000000008, 0000000000000000000001F4); productName = Scan2Canon; productReference = 000000000000000000000004; productType = "com.apple.product-type.application"; };
+		00000000000000000000000C = { isa = XCConfigurationList; buildConfigurations = (00000000000000000000000D, 00000000000000000000000E); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		00000000000000000000000D = { isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_UIFileSharingEnabled = YES; INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES; INFOPLIST_KEY_CFBundleDisplayName = Scan2Canon; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities"; INFOPLIST_KEY_NSCameraUsageDescription = "Scan2Canon uses the camera to scan and track objects."; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; IPHONEOS_DEPLOYMENT_TARGET = 18.0; MARKETING_VERSION = 0.1.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_BUNDLE_IDENTIFIER = org.scan2canon.app; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 6.0; TARGETED_DEVICE_FAMILY = "1,2"; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; DEBUG_INFORMATION_FORMAT = dwarf;}; name = Debug; };
+		00000000000000000000000E = { isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_UIFileSharingEnabled = YES; INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES; INFOPLIST_KEY_CFBundleDisplayName = Scan2Canon; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities"; INFOPLIST_KEY_NSCameraUsageDescription = "Scan2Canon uses the camera to scan and track objects."; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; IPHONEOS_DEPLOYMENT_TARGET = 18.0; MARKETING_VERSION = 0.1.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_BUNDLE_IDENTIFIER = org.scan2canon.app; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 6.0; TARGETED_DEVICE_FAMILY = "1,2"; SWIFT_COMPILATION_MODE = wholemodule; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";}; name = Release; };
+		00000000000000000000000F = { isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1640; }; buildConfigurationList = 000000000000000000000010; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, "zh-Hans"); mainGroup = 000000000000000000000001; packageReferences = (000000000000000000000009); productRefGroup = 000000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (00000000000000000000000B); };
+		000000000000000000000010 = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000011, 000000000000000000000012); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		000000000000000000000011 = { isa = XCBuildConfiguration; buildSettings = { CLANG_ENABLE_MODULES = YES; SWIFT_STRICT_CONCURRENCY = complete; }; name = Debug; };
+		000000000000000000000012 = { isa = XCBuildConfiguration; buildSettings = { CLANG_ENABLE_MODULES = YES; SWIFT_STRICT_CONCURRENCY = complete; }; name = Release; };
+	};
+	rootObject = 00000000000000000000000F;
+}

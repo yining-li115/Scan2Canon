@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "asset_id": "fixture-box",
+  "asset_revision": "fixture-v1",
+  "display_name": "Contract test fixture — not a scanned object",
+  "category_id": "box",
+  "rule_id": "fixture-rule",
+  "rule_version": "1",
+  "producer_version": "contract-test-only",
+  "pose": {
+    "status": "proposed",
+    "source_to_canonical": [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],
+    "symmetry": "unknown"
+  },
+  "labels": [{"label_id":"name","text":"Test fixture","anchor_canonical":[0,0.1,0]}]
+}

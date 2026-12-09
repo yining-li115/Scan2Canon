@@ -1,0 +1,95 @@
+{
+  "$defs": {
+    "Asset": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "revision": {
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Revision",
+          "type": "string"
+        },
+        "mesh_uri": {
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Mesh Uri",
+          "type": "string"
+        },
+        "texture_uris": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Texture Uris",
+          "type": "array"
+        },
+        "evidence_uris": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Uris",
+          "type": "array"
+        },
+        "meters_per_unit": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Meters Per Unit"
+        }
+      },
+      "required": [
+        "asset_id",
+        "revision",
+        "mesh_uri"
+      ],
+      "title": "Asset",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "asset": {
+      "$ref": "#/$defs/Asset"
+    },
+    "selected_category_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Selected Category Id"
+    }
+  },
+  "required": [
+    "asset"
+  ],
+  "title": "SemanticRequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

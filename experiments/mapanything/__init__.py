@@ -1,1 +1,0 @@
-"""Image-only MapAnything reproduction."""

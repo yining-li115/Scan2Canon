@@ -1,20 +1,15 @@
-# Engineering conventions
+# Project boundaries
 
-- Keep domain contracts independent of web frameworks, storage engines and model SDKs.
-- Select concrete implementations in `runtime.py`; avoid hidden initialization on import.
-- Add an abstraction only for a real boundary or a demonstrated second implementation.
-- Keep CLI and HTTP routes thin. Long compute belongs in tools executed by workers.
-- Preserve raw captures and completed-stage artifacts. Record tool and convention versions.
-- Never fabricate geometry or report missing adapters as successful work.
-- Do not let policy output bypass validation, execution budgets or review requirements.
-- Keep GPU dependencies optional and isolated to their adapters.
-- Do not include generator signatures, attribution footers or co-author trailers in code or commits.
-- Use `uv.lock` and run Ruff, mypy and relevant pytest tests before finishing changes.
-- Test failure recovery and externally visible behavior, not private implementation details.
-- Do not add new services, generic workflow frameworks or large dependencies without a concrete need.
-
-# Pose visualization
-
-- Every user-facing pose result or comparison must overlay labeled X/Y/Z axes using the actual pose and render camera. Use red for X, green for Y, and blue for Z; the canonical basis is right-handed, +Y up and +Z reference front when established.
-- Clearly distinguish proposed or unresolved directions from confirmed ones. An up-only export must not visually imply that its front is established.
-- Keep inference evidence unchanged; create axis overlays as separate presentation artifacts so annotations do not leak into model inputs or overwrite raw renders.
+- Build two features: scan/register a rigid instance; track that registered instance with attached axes and labels.
+- Keep scope, module ownership and handoff contracts in `docs/architecture.md` and `contracts/`.
+- Do not add a service, workflow framework, model SDK or GPU dependency without an implemented use case.
+- Domain contracts depend on neither persistence nor Apple/model SDKs. Validate external data at the boundary.
+- Select iOS implementations only in `AppRuntime`; Python implementations only in `runtime.py`. No import-time initialization.
+- Keep views thin. Native camera/tracking/rendering stays in iOS; semantic inference stays behind `SemanticService`.
+- Missing capabilities fail explicitly. Never fabricate geometry, labels, measurements or successful tracking.
+- Preserve raw captures and completed artifacts during normal operation. Bind results to immutable asset revisions and record producer/rule versions.
+- Proposed and up-only directions are not a confirmed full canonical frame.
+- Canonical coordinates are right-handed, +Y up, +Z reference front when established. Render labeled X/Y/Z using the actual pose and camera: X red, Y green, Z blue. Keep overlays separate from inference images.
+- Use `uv.lock`; run Ruff, mypy, relevant pytest and Swift tests. Build the iOS app after changes to its sources or project.
+- Test cross-module behavior, revision mismatches, tracking loss/recovery and failure paths rather than implementation details.
+- Never include generator signatures, attribution footers or co-author trailers. Do not commit or push unless explicitly requested.

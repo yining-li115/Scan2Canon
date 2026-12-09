@@ -1,0 +1,242 @@
+{
+  "$defs": {
+    "Label": {
+      "additionalProperties": false,
+      "properties": {
+        "label_id": {
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Label Id",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Text",
+          "type": "string"
+        },
+        "anchor_canonical": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Anchor Canonical",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label_id",
+        "text",
+        "anchor_canonical"
+      ],
+      "title": "Label",
+      "type": "object"
+    },
+    "Pose": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/PoseStatus"
+        },
+        "source_to_canonical": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source To Canonical"
+        },
+        "symmetry": {
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Symmetry",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "symmetry"
+      ],
+      "title": "Pose",
+      "type": "object"
+    },
+    "PoseStatus": {
+      "enum": [
+        "proposed",
+        "up_only",
+        "confirmed",
+        "unresolved"
+      ],
+      "title": "PoseStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "asset_id": {
+      "minLength": 1,
+      "pattern": ".*\\S.*",
+      "title": "Asset Id",
+      "type": "string"
+    },
+    "asset_revision": {
+      "minLength": 1,
+      "pattern": ".*\\S.*",
+      "title": "Asset Revision",
+      "type": "string"
+    },
+    "display_name": {
+      "minLength": 1,
+      "pattern": ".*\\S.*",
+      "title": "Display Name",
+      "type": "string"
+    },
+    "category_id": {
+      "minLength": 1,
+      "pattern": ".*\\S.*",
+      "title": "Category Id",
+      "type": "string"
+    },
+    "rule_id": {
+      "minLength": 1,
+      "pattern": ".*\\S.*",
+      "title": "Rule Id",
+      "type": "string"
+    },
+    "rule_version": {
+      "minLength": 1,
+      "pattern": ".*\\S.*",
+      "title": "Rule Version",
+      "type": "string"
+    },
+    "producer_version": {
+      "minLength": 1,
+      "pattern": ".*\\S.*",
+      "title": "Producer Version",
+      "type": "string"
+    },
+    "pose": {
+      "$ref": "#/$defs/Pose"
+    },
+    "labels": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Label"
+      },
+      "title": "Labels",
+      "type": "array"
+    }
+  },
+  "required": [
+    "asset_id",
+    "asset_revision",
+    "display_name",
+    "category_id",
+    "rule_id",
+    "rule_version",
+    "producer_version",
+    "pose"
+  ],
+  "title": "SemanticResult",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

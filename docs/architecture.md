@@ -1,67 +1,79 @@
-# Architecture
+# 模块与交接
 
-## 范围
+## 产品边界
 
-这一版本交付能运行的控制流程与可替换的计算边界，不实现真实重建、语义推理或移动端。先保持一个 Python 包；只有出现实际部署或依赖冲突时才拆服务。
+第一版处理单个已扫描的刚性实例。用户先扫描登记，随后选择实例启动跟踪；
+真实物体移动时坐标轴、名称和类别标签随之移动。暂不实现操作指导、
+自动部件标注、多个物体同时跟踪、未扫描实例泛化跟踪或非刚性形变。
 
-## 依赖方向
+功能不等于一级标签页：底部菜单只有“我的物体”和“新建扫描”。
+用户从物体库打开已扫描的具体实例后，才看到该物体的跟踪工具入口；
+跟踪尚未实现时不可启动，不能仅因模型已生成就把 tracking 标记为可用。
 
-- `domain` 仅依赖标准库和 Pydantic 数据验证。
-- `ports` 声明具体工作流需要的接口，不承担调度。
-- `service` 和 `harness` 依赖契约，不依赖 SQLite、HTTP 或模型 SDK。
-- `storage`、`tools` 实现接口，`runtime` 组装它们。
-- `cli`、`api` 是薄入口；HTTP 请求不触发长时间模型计算。
-- `worker` 负责执行与本地进程互斥。策略负责提出动作，harness 检查是否允许。
+## 模块输入输出
 
-当前 `BaselinePolicy` 按顺序选择未完成阶段，没有调用 LLM。策略接口是未来 VLM 的接入点，但目前只允许执行下一阶段；主动检索、追加视图和补拍需要在有实际需求时增加明确动作类型，不能绕过阶段约束。
+| 模块 | 输入 | 输出 | 负责人 |
+|---|---|---|---|
+| 引导采集 | 相机、可用传感器、目标范围 | 原始采集目录与 manifest | 1 |
+| 重建及主体提取 | 采集包 | 带版本的模型、纹理、尺度状态、质量报告 | 1 |
+| 识别与类别确认 | 模型、照片、类别目录、用户选择 | 名称、类别、适用规则 | 2 |
+| Canonicalization | 模型、证据、类别规则、用户校准 | 固定坐标变换、确认状态、对称性、标签锚点 | 2 |
+| 跟踪参考准备 | 模型及必要采集资料 | 参考资产及 reference→source 转换 | 1 |
+| 实时跟踪 | 已选参考、实时相机 | 时间戳、source→camera 位姿、有效/丢失状态 | 1 |
+| 交互展示 | 实时位姿、语义变换和标签 | 附着的坐标轴、标签与跟踪状态 | 1，2 验证语义 |
+| 资产保存/加载 | 上述产物 | 按实例 ID 与模型版本关联的资产 | 1，2 定义语义字段 |
 
-## 工具约定
+类别确认与 canonicalization 目前共用一个 `SemanticService` 外部边界。
+类别检索、新建类别、规则维护和用户确认交互均尚未实现；不要把模型产生的候选自动标记为 confirmed。
+类别规则描述方向约定；实例变换必须通过这个实例的证据确定。
+新增类别需要建立或选择规则，不能仅新增一个名称就宣告 canonicalization 完成。
 
-工具实现 `Tool.execute(ToolContext) -> StageResult` 并提供 `version`。在 `runtime` 中注册，不通过字符串导入任意模块，也不接受模型生成的 shell 命令。
+## 依赖与坐标
 
-| 阶段 | 必需产物 | 后续适配器的责任 |
-| --- | --- | --- |
-| inspect | capture_report | 已实现解码后的文件信息检查；清晰度、视角覆盖尚未实现 |
-| reconstruct | reconstruction | 描述相机、深度或点云文件的重建清单；明确坐标和尺度约定 |
-| mesh | mesh | 真实三角网格；不将点云或 3DGS 标为 mesh |
-| canonicalize | pose | 满足 `CanonicalPose` 契约的 JSON |
-| validate | quality_report | 独立检查几何与语义，并显式设置 quality_passed |
-| export | asset | 应用变换后的可读取资产；生产适配器须验证文件内容和格式 |
+`App / UI → Scan2CanonCore ← 原生和存储适配器`。
+`SemanticService → Python contracts`；具体模型只在 Python runtime 绑定。
+不在领域层导入 ARKit、RealityKit、数据库或模型 SDK。优先接通一个真实实现后再考虑第二个。
 
-产物通过 `ArtifactStore.write` 写入；工具返回引用，不把大型二进制塞入任务状态或 VLM 文本上下文。图像证据应由后续 VLM 适配器实际读取并作为图像输入，不能只提供文件名。现有 bytes 接口适合小样本；大型模型接入时再扩展流式写入和工作目录，不把几百 MB 的 mesh 反复复制进内存。
+跟踪参考可以与语义分析并行准备；不能为了等 canonicalization 阻塞 tracking 开发。
+模型坐标 source 是双方共同参照，不重写原始模型。矩阵按行序列化，作用于列向量：
 
-工具执行必须可重试。可恢复错误可以先由适配器处理；缺少依赖抛出 `ToolUnavailable`，需要人工判断抛出 `ReviewRequired`。未预期异常留在 worker 日志，API 只返回阶段和错误类型。
+```text
+p_canonical = T_canonical_from_source × p_source
+p_camera = T_camera_from_source(t) × p_source
+T_camera_from_canonical(t) = T_camera_from_source(t) × inverse(T_canonical_from_source)
+```
 
-## 持久化与恢复
+如 tracker 使用独立 reference 坐标，则通过 `referenceToSource` 显式转换。
+Translation 和标签锚点沿用模型单位；`meters_per_unit` 单独记录，不能混入刚体旋转矩阵。
+如果原生适配器使用米，须在适配器边界明确处理单位并验证，尺度未知不可默认为米。
 
-SQLite 的任务快照与事件在同一事务内提交。开始工具前记录尝试次数；成功后才记录已完成阶段。崩溃恢复会重跑最后一个未完成的阶段，因此执行语义是 at-least-once，不承诺 exactly-once。
+## 资产生命周期与展示
 
-本地 worker 持有同一数据目录下的 OS 文件锁；并发启动第二个 worker 会失败。进程退出后锁自动释放，新 worker 才能回收 running 任务。此机制仅支持单台机器的本地文件系统，不适用于 NFS、跨主机 GPU 池或分布式队列。未来替换为带租约、心跳和 fencing 的任务队列时，同时替换恢复策略。
+扫描成功不等于可跟踪。保存重建结果后，分别准备语义结果和跟踪参考。
+`RegisteredObject.validateForFullOverlay()` 只在语义完整确认、模型版本一致且参考存在时通过。
+这是数据一致性检查，不保证设备能运行 tracker；运行时仍须检查文件、API/硬件能力和初始化结果。
+提出方向、仅确认上方、方向未确定都是合法中间状态，但不能进入已确认完整坐标轴展示。
+未来审阅 UI 必须明确表现这些状态；不擅自给对称物体建立唯一正面。
 
-导入照片时在 `originals/` 创建原始字节副本，在 `frames/` 生成供模型读取的 JPEG。`images.py` 负责 JPEG/PNG/HEIC/HEIF 解码与方向处理；HEIF 使用跨平台的 pillow-heif/libheif，读取主图，不依赖 macOS 的 sips。HEIF 容器旋转由解码器处理，随后统一处理剩余 EXIF 方向，避免双重旋转。ICC 配置存在时转换为 sRGB，无配置的 RGB 假设为 sRGB；透明像素铺白。JPEG 为 8-bit、quality 95、无缩放，移除派生文件里的 EXIF/XMP。HDR gain map、额外空间视图和辅助深度只保留在原件中，不作为已解码的模型输入。
+失去跟踪立即撤下失效标注；重新定位成功后使用新位姿恢复。不用上一次位姿假装持续跟踪。
+标签锚点附着于物体三维坐标，屏幕坐标在展示时计算。
+从错误中恢复时保留原始输入与已完成阶段，具体取消、重试、持久化尚待适配器实现。
 
-Capture manifest 新写入版本为 2，记录原件和派生图的 SHA-256、归一化版本以及派生像素尺寸；旧版 manifest 缺省解释为版本 1，仍按原有 key 读取，不静默改写历史数据。以后接入原始相机内参时必须将其转换到方向处理后的像素坐标系，不能直接套用原件内参。
+## 实现顺序
 
-每次计算产物写入唯一目录，旧版本不覆盖。工具返回前未完成的写入不进入任务快照，崩溃可能留下孤立文件；当前没有自动清理程序。引入垃圾回收前需根据 manifest 和事件引用确定保留范围，不能简单按文件时间删除。
+1. 双方用同一刚性非对称实例验证：成员 1 跟踪及基础显示，成员 2 语义方向与审阅。
+2. 接 Apple 原生采集、重建和主体提取；绑定真实模型与参考文件。
+3. 接资产存储、语义交接、用户确认，贯通两个功能。
+4. 实测物体/手机运动、遮挡后恢复、重新打开 App；记录延迟、姿态抖动、恢复时间。
 
-`max_attempts` 是跨重试持久保存的工具调用总预算。当前没有强制 wall-clock 超时、GPU 抢占或付费 API 额度统计；不能用 Python 同步调用承诺这些能力。接入真实 GPU 工具前，应采用可终止子进程或远程作业并增加时间和费用预算。
+## 当前扫描实现
 
-当前 SQLite 数据库 schema 为 1，pipeline version 为 1；它们与 capture manifest 版本分开管理。改变流程或数据结构时显式迁移，不静默修改已有任务的解释。
+成员 1 的扫描路径已接入：`RegistrationView → ScanCoordinator → AppleCaptureController / AppleReconstructionService`。
+视图只发送操作、显示状态；Apple 会话及权限放在原生适配器，文件操作在独立的
+`Scan2CanonStorage.LocalScanStore` actor 中。`AppRuntime` 是唯一装配入口。
+扫描记录 ready 仅表示 SDK 完成模型输出并成功登记文件，不表示语义已确认、背景已清理干净或 tracking 可用。
+扫描页通过独立的 ScanRecord 保存采集生命周期；暂不提前实现完整 AssetRepository 的语义/跟踪持久化。
+具体操作、恢复行为与设备验证步骤见 [scanning.md](scanning.md)。
 
-## 坐标与质量
-
-`CanonicalPose` 采用列向量：`p_canonical = R @ p_source + t`。`R` 必须正交且 determinant 为 +1。此变换只改变姿态与位置，不改变形状或推断物理尺寸。
-
-每个姿态必须记录 `convention_id`、类别和对称性。最终 GLB 的 Y-up 约定、具体类别的语义方向及源模型轴转换由适配器显式处理。没有尺度依据时保留 `scale_known=false`。
-
-检查旋转合法性和文件存在只能保证契约，不能保证重建正确。自动姿态预测不自动成为 ground truth，成功任务也不自动加入参考库或公开数据集。
-
-## 接入顺序
-
-1. 实现一个真实重建适配器，保存相机与深度/点云和完整参数，记录耗时。
-2. 实现 mesh、贴图、导出与文件格式检查；保留观测缺失信息。
-3. 实现 canonicalization baseline、独立质量检查与小规模评测。
-4. 用同一工具接口接 VLM 决策，加入受预算限制的检查动作，比较准确率和人工成本。
-5. 增加移动端上传、身份认证、用户隔离、贡献审核，再考虑远程 GPU 和对象存储。
-
-未来基础设施的选择由实测决定。当前没有维护大规模参考库或训练任务，也不会每次扫描重新训练模型。
+尚未选择 tracking 算法、语义模型、部署/传输方案和类别数据集。
+Apple 采集 API 与跟踪 API 分别验证，不以重建可用推定动态跟踪可用。

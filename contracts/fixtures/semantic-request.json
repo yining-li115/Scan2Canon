@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "asset": {
+    "asset_id": "fixture-box",
+    "revision": "fixture-v1",
+    "mesh_uri": "fixture-only/model.usdz",
+    "texture_uris": [],
+    "evidence_uris": [],
+    "meters_per_unit": 1.0
+  },
+  "selected_category_id": "box"
+}

@@ -1,52 +1,31 @@
 [build-system]
-requires = ["hatchling>=1.27,<2"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
 name = "scan2canon"
 version = "0.1.0"
-description = "Real-world object capture and canonicalization pipeline"
-readme = "README.md"
+description = "Semantic contracts for the Scan2Canon iOS application"
 requires-python = ">=3.12"
-dependencies = [
-  "fastapi>=0.115,<1",
-  "pillow>=11,<13",
-  "pillow-heif>=1,<2",
-  "pydantic>=2.10,<3",
-  "uvicorn>=0.34,<1",
-]
-
-[project.scripts]
-scan2canon = "scan2canon.cli:main"
-
-[project.optional-dependencies]
-canonical = ["numpy>=2.2,<3", "trimesh>=4.6,<6", "scipy>=1.15,<2", "networkx>=3.4,<4"]
+dependencies = ["pydantic>=2.10,<3"]
 
 [dependency-groups]
-dev = ["httpx2", "mypy>=1.15,<2", "pytest>=8,<10", "ruff>=0.11,<1"]
+dev = ["mypy>=1.15", "pytest>=8.3", "ruff>=0.11"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/scan2canon"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]
-addopts = "-ra"
+packages = ["python/src/scan2canon"]
 
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-extend-exclude = [".uv-cache", ".scan2canon", "data", "weights"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
+select = ["E", "F", "I", "UP", "B"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
-plugins = ["pydantic.mypy"]
-untyped_calls_exclude = ["trimesh"]
+files = ["python/src", "python/tests", "scripts"]
 
-[[tool.mypy.overrides]]
-module = ["huggingface_hub", "mapanything.*", "numpy", "torch", "trimesh", "bpy", "mathutils", "transformers"]
-ignore_missing_imports = true
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
